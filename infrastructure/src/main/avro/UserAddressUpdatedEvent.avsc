@@ -1,0 +1,36 @@
+{
+  "type": "record",
+  "name": "UserAddressUpdatedEvent",
+  "namespace": "dev.golibe_fx.user_profile_microservice.avro",
+  "doc": "Avro schema for UserAddressUpdatedEvent domain event.",
+  "fields": [
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "The time at which the event occurred"
+    },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "DomainEventType",
+        "symbols": [
+          "USER_ADDRESS_UPDATED",
+          "USER_PROFILE_CREATED",
+          "USER_PROFILE_DELETED",
+          "USER_EMAIL_UPDATED",
+          "USER_PHONE_UPDATED"
+        ]
+      },
+      "doc": "The type of domain event"
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "The unique identifier of the user (UUID as String)"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+~/dev/Golibe-FX/microservices/user_profile_microservice/domain/src/main/java/dev/golibe_fx/user_profile_microservice/domain
+
+
+mvn archetype:generate \
+  -DarchetypeGroupId=de.rieckpil.archetypes \
+  -DarchetypeArtifactId=testing-toolkit \
+  -DarchetypeVersion=1.0.0 \
+  -DgroupId=dev.golibe-fx  \
+  -DartifactId=domain \
+  -Dversion=1.0-SNAPSHOT \
+  -Dpackage=dev.golibe-fx.user_profile_microservice.domain \

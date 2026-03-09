@@ -1,0 +1,5 @@
+    in the creation of the UserProfileManagementUseCase, the Cucumber feature files used
+includes update_user_profile.feature, create_user_profile.feature, user_lifecycle_management.feature,
+user_security_login_attempts.feature and user_repository_operations.feature.
+
+what the other feature files provide can be considered later.

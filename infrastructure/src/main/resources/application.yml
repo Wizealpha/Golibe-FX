@@ -1,0 +1,169 @@
+# =========================================================
+# DEFAULT (COMMON) CONFIG
+# =========================================================
+server:
+  port: 7001
+
+spring:
+  application:
+    name: user_profile_microservice
+
+logging:
+  level:
+    root: INFO
+    dev.golibe_fx: DEBUG
+
+# =========================================================
+# LOCAL JDBC profile (blocking JPA + Hikari)
+# Activate with: --spring.profiles.active=local-jdbc
+# =========================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: local-jdbc
+
+  main:
+    web-application-type: reactive
+  codec:
+    max-in-memory-size: 4MB
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:user_profile_microservice_db}
+    username: ${DB_USER:user}
+    password: ${DB_PASSWORD:pwd}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      initialization-fail-timeout: 60000
+      auto-commit: false
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate.format_sql: true
+      hibernate.jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    r2dbc.repositories.enabled: false
+    jpa.repositories.enabled: true
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: DEBUG
+    org.springframework.web: DEBUG
+    reactor.netty.http.server: DEBUG
+
+# =========================================================
+# DOCKER JDBC profile
+# =========================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: docker-jdbc
+
+  main:
+    web-application-type: reactive
+  codec:
+    max-in-memory-size: 4MB
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${DB_NAME:user_profile_microservice_db}
+    username: ${DB_USER:user}
+    password: ${DB_PASSWORD:pwd}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      initialization-fail-timeout: 60000
+      auto-commit: false
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate.format_sql: false
+      hibernate.jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.r2dbc.R2dbcDataAutoConfiguration
+
+  data:
+    r2dbc.repositories.enabled: false
+    jpa.repositories.enabled: true
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.springframework.web: DEBUG
+    reactor.netty.http.server: DEBUG
+
+server:
+    port: 8080
+# =========================================================
+# GLOBAL KAFKA + SPRING CLOUD STREAM CONFIG
+# =========================================================
+---
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+      specific.avro.reader: true
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      group-id: user-profile-consumer-group
+
+  cloud:
+    function:
+      definition: userProfileConsumer
+    stream:
+      defaultBinder: kafka
+      bindings:
+        userProfileConsumer-in-0:
+          destination: user-profile-events
+          group: user-profile-service-group
+          content-type: application/json
+      kafka:
+        binder:
+          brokers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+          auto-create-topics: true
+        bindings:
+          userProfileConsumer-in-0:
+            consumer:
+              autoCommitOffset: true
+              configuration:
+                key.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+                value.deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+app:
+  kafka:
+    topics:
+      UserProfileCreatedEvent: user-profile-created-topic
+      UserAddressUpdatedEvent: user-address-updated-topic

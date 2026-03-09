@@ -1,0 +1,14 @@
+Test Strategy
+
+The goal is to thoroughly test every operation defined in the interfaces and their
+DefaultUserProfileManagementService implementation:
+
+- Create operations
+
+- Read operations
+
+- Update operations
+
+- Delete & restore
+
+- Lifecycle opera

@@ -1,0 +1,33 @@
+# Maven target folders
+target/
+*/target/
+
+# Local Maven repository (don’t send ~/.m2 to Docker)
+.mvn/
+.mvnw
+.mvnw.cmd
+.settings/
+.idea/
+.vscode/
+.classpath
+.project
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Docker
+Dockerfile
+docker-compose.yml
+
+# Node / frontend cache (if ever present)
+node_modules/
+dist/

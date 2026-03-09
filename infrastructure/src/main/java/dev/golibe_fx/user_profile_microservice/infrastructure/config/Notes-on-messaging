@@ -1,0 +1,7 @@
+In trying to make the messaging system as flexible and decoupled as possible,  the following design decisions was made:
+
+Event → Avro mapping is handled by a registry
+
+Event → Topic mapping is handled by YAML config
+
+Adding a new event = add its mapper + add topic entry in YAM
